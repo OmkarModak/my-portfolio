@@ -165,7 +165,7 @@ export function Hero() {
           </button>
 
           <button
-            onClick={() => window.open(`${import.meta.env.BASE_URL}resume.pdf`, "_blank")}
+            onClick={() => window.open(`${import.meta.env.BASE_URL}Omkar_Modak_Resume_ATS.pdf`, "_blank")}
             className="px-8 py-4 glass rounded-2xl hover:border-accent/50 transition-all duration-300 flex items-center gap-2"
             style={{ fontFamily: "var(--font-mono)" }}
           >
