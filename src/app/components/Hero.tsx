@@ -1,198 +1,140 @@
-import { motion } from "motion/react";
-import { ArrowRight, Download, MapPin, Briefcase } from "lucide-react";
-import { Code2 } from "lucide-react";
+import { ArrowRight, Download, Eye, MapPin, Briefcase, Mic2 } from "lucide-react";
+import { FaPython, FaReact, FaAws, FaDocker } from "react-icons/fa";
+import { SiDjango, SiNextdotjs, SiTypescript, SiPostgresql, SiTailwindcss } from "react-icons/si";
 
-export function Hero() {
-  const stats = [
-    { label: "Years Experience", value: "4+" },
-    { label: "Core Projects Delivered", value: "6+" },
-    { label: "Technologies", value: "10+" },
+interface HeroProps {
+  onOpenResume?: () => void;
+}
+
+export function Hero({ onOpenResume }: HeroProps) {
+  const resumeUrl = `${import.meta.env.BASE_URL}Omkaar_Modak_Resume.pdf`;
+
+  const highlights = [
+    { label: "Production Experience", value: "4+ Years" },
+    { label: "Query Optimization", value: "4s → 250ms" },
+    { label: "AWS ECS Releases", value: "< 5 Mins" },
+    { label: "Telemedicine SaaS", value: "5 Live Portals" },
+  ];
+
+  const technologies = [
+    { icon: FaPython, name: "Python" },
+    { icon: SiDjango, name: "Django & DRF" },
+    { icon: SiNextdotjs, name: "Next.js" },
+    { icon: FaReact, name: "React" },
+    { icon: SiTypescript, name: "TypeScript" },
+    { icon: FaAws, name: "AWS Cloud" },
+    { icon: SiPostgresql, name: "PostgreSQL" },
+    { icon: FaDocker, name: "Docker" },
+    { icon: SiTailwindcss, name: "Tailwind CSS" },
   ];
 
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden px-6 pt-20">
-      {/* Animated gradient orbs - more dynamic */}
-      <div className="absolute top-1/4 -left-40 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] animate-float" />
-      <div
-        className="absolute bottom-1/4 -right-40 w-[500px] h-[500px] bg-accent/20 rounded-full blur-[120px] animate-float"
-        style={{ animationDelay: "2s" }}
-      />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[100px] animate-pulse" />
-
-      <div className="max-w-6xl mx-auto text-center relative z-10">
-        {/* Status badge */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-6 py-3 glass-strong rounded-full mb-8 border border-primary/30"
-        >
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+    <section className="min-h-[85vh] flex items-center justify-center relative px-4 sm:px-6 pt-24 sm:pt-32 pb-16">
+      <div className="max-w-4xl mx-auto w-full">
+        {/* Availability Badge */}
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] mb-6">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="text-xs text-zinc-300 font-mono">
+            Available for full-time engineering roles
           </span>
-          <span className="text-sm" style={{ fontFamily: "var(--font-mono)" }}>
-            Open to Opportunities
-          </span>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
-          <h1
-            className="text-6xl md:text-8xl lg:text-9xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary via-blue-400 to-accent bg-clip-text text-transparent">
-              Omkaar Modak
+        {/* Headline */}
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs sm:text-sm font-mono text-sky-400 tracking-wide uppercase">
+              Full Stack Software Engineer
             </span>
-          </h1>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="mb-4"
-        >
-          <p
-            className="text-2xl md:text-3xl mb-3"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            Software Engineer{" "}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-2">
-              <Code2 className="w-4 h-4 text-primary" />
-              Backend • Mobile • Cloud • Automation
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-accent" />
-              {stats[0].value} Years Experience
-            </span>
-            <span>•</span>
-            <span className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-blue-400" />
-              Available for Remote
+            <span className="text-zinc-600">•</span>
+            <span className="text-xs sm:text-sm font-mono text-zinc-400 flex items-center gap-1">
+              <Mic2 className="w-3.5 h-3.5 text-rose-400" /> Vocalist
             </span>
           </div>
-        </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-xl md:text-2xl text-foreground/80 mb-4 max-w-3xl mx-auto leading-relaxed"
-        >
-          Built{" "}
-          <span className="text-primary font-semibold">
-            scalable backend systems
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white mb-5 leading-[1.1]">
+            Omkaar Modak
+          </h1>
+
+          <p className="text-base sm:text-xl text-zinc-300 leading-relaxed font-sans max-w-2xl">
+            I build reliable web platforms, distributed backend services, and native mobile apps. Currently at{" "}
+            <span className="text-white font-medium">Luxon</span> developing the{" "}
+            <span className="text-white font-medium">GoWello</span> telemedicine platform. Previously built AWS cloud services and Android apps at{" "}
+            <span className="text-white font-medium">Spintly</span>.
+          </p>
+        </div>
+
+        {/* Location & Status Chips */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400 font-mono mb-8">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-zinc-500" /> India (Remote & Relocation)
           </span>
-          , <span className="text-accent font-semibold">automation tools</span>,
-          and
-          <span className="text-blue-400 font-semibold">
-            {" "}
-            modern mobile applications
-          </span>{" "}
-          that solve real-world problems.
-        </motion.p>
+          <span>•</span>
+          <span className="flex items-center gap-1.5">
+            <Briefcase className="w-3.5 h-3.5 text-zinc-500" /> 4+ Years Experience
+          </span>
+          <span>•</span>
+          <span>Python • TypeScript • React • AWS</span>
+        </div>
 
-        <p className="text-sm text-muted-foreground mb-12">
-          AWS • PostgreSQL • REST APIs • System Design
-        </p>
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-14">
+          <button
+            onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}
+            className="px-5 py-3 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>View Featured Work</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
 
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex flex-wrap justify-center gap-8 mb-12"
-        >
-          {stats.map((stat, index) => (
-            <div
-              key={index}
-              className="glass-strong rounded-2xl px-8 py-4 hover:border-primary/50 transition-all duration-300"
-            >
-              <div
-                className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {stat.value}
+          <button
+            onClick={onOpenResume}
+            className="px-5 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.07] text-white text-xs sm:text-sm font-mono transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Eye className="w-4 h-4 text-sky-400" />
+            <span>Preview Resume</span>
+          </button>
+
+          <a
+            href={resumeUrl}
+            download="Omkaar_Modak_Resume.pdf"
+            className="px-5 py-3 rounded-xl bg-white/[0.04] border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.07] text-zinc-300 hover:text-white text-xs sm:text-sm font-mono transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-zinc-400" />
+            <span>Download PDF</span>
+          </a>
+        </div>
+
+        {/* High-level Verified Impact Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-white/[0.08] pt-8 mb-10">
+          {highlights.map((item, idx) => (
+            <div key={idx} className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+              <div className="text-lg sm:text-xl font-bold font-mono text-white mb-0.5">
+                {item.value}
               </div>
-              <div className="text-sm text-muted-foreground mt-1">
-                {stat.label}
+              <div className="text-[11px] text-zinc-400 font-mono">
+                {item.label}
               </div>
             </div>
           ))}
-        </motion.div>
+        </div>
 
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-        >
-          <button
-            onClick={() =>
-              document
-                .getElementById("contact")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
-            className="group relative px-8 py-4 bg-gradient-to-r from-primary to-accent rounded-2xl hover:shadow-[0_0_50px_rgba(0,240,255,0.5)] transition-all duration-300 flex items-center gap-2 overflow-hidden"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="relative z-10 text-black font-semibold">
-              Let's Talk
-            </span>
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform relative z-10 text-black" />
-            <div className="absolute inset-0 bg-gradient-to-r from-accent to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </button>
-
-          <button
-            onClick={() =>
-              document
-                .getElementById("projects")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
-            className="px-8 py-4 glass-strong rounded-2xl hover:border-primary/50 transition-all duration-300 flex items-center gap-2"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            View Projects
-          </button>
-
-          <button
-            onClick={() => window.open(`${import.meta.env.BASE_URL}Omkar_Modak_Resume_ATS.pdf`, "_blank")}
-            className="px-8 py-4 glass rounded-2xl hover:border-accent/50 transition-all duration-300 flex items-center gap-2"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <Download className="w-5 h-5" />
-            Resume
-          </button>
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="mt-24"
-        >
-          <div className="inline-flex flex-col items-center gap-2">
-            <span
-              className="text-xs text-muted-foreground"
-              style={{ fontFamily: "var(--font-mono)" }}
-            >
-              Scroll to explore
-            </span>
-            <div className="w-6 h-10 border-2 border-primary/50 rounded-full flex justify-center pt-2 animate-bounce">
-              <div className="w-1 h-2 bg-primary rounded-full animate-pulse" />
-            </div>
+        {/* Technologies List */}
+        <div>
+          <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 block mb-3">
+            Primary Technologies
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {technologies.map((t, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-xs font-mono text-zinc-300"
+              >
+                <t.icon className="w-3.5 h-3.5 text-zinc-400" />
+                {t.name}
+              </span>
+            ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

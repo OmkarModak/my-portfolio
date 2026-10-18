@@ -1,125 +1,83 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef } from "react";
-import { Box, Gamepad2, Cpu } from "lucide-react";
+import { Mic2, Box, Gamepad2 } from "lucide-react";
 
-const hobbies = [
+const interests = [
+  {
+    icon: Mic2,
+    title: "Singing & Vocal Artistry",
+    subtitle: "Vocals • Melodies • Recording",
+    description:
+      "Singing is a core passion of mine. I spend time practicing vocal techniques, exploring melodies, and recording vocals. Music gives me creative focus, discipline, and flow that directly mirrors the craftsmanship of good engineering.",
+    details: ["Vocal Control & Dynamics", "Melodic Interpretation", "Studio Vocal Tracking"],
+  },
   {
     icon: Box,
-    title: "3D Printing & Making",
+    title: "3D Printing & Physical Making",
+    subtitle: "CAD Design • Hardware Prototyping",
     description:
-      "Hardware meets creativity—designing and printing functional prototypes and creative projects",
-    gradient: "from-primary via-blue-400 to-accent",
-    skills: ["CAD Design", "Prototyping", "Hardware"],
+      "Bridging digital software with physical hardware. I design functional 3D CAD parts and fabricate physical prototypes, custom enclosures, and mechanical brackets on my 3D printer.",
+    details: ["Functional Mechanical Prints", "CAD Modeling", "Printer Calibration & Tuning"],
   },
   {
     icon: Gamepad2,
     title: "Strategic Gaming",
+    subtitle: "Systems Thinking • Tactics",
     description:
-      "Sharpening problem-solving through complex strategy games and competitive challenges",
-    gradient: "from-accent via-purple-500 to-pink-500",
-    skills: ["Strategy", "Analysis", "Quick Thinking"],
-  },
-  {
-    icon: Cpu,
-    title: "Tech Innovation",
-    description:
-      "Constantly exploring emerging technologies, new frameworks, and cutting-edge development practices",
-    gradient: "from-blue-500 via-indigo-500 to-purple-500",
-    skills: ["Learning", "Research", "Experimentation"],
+      "When taking a break from projects, I play tactical and strategy games that challenge long-term resource management, rapid tactical adaptations, and calm decision-making.",
+    details: ["Strategic Resource Management", "Pattern Analysis", "Tactical Execution"],
   },
 ];
 
 export function Hobbies() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="hobbies" className="py-32 px-6" ref={ref}>
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Beyond Code
-            </span>
+    <section id="hobbies" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="mb-10">
+          <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+            Personal Passions
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Music & Making
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Passions that fuel creativity and problem-solving
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {hobbies.map((hobby, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 * index }}
-              className="group glass-strong rounded-3xl p-8 hover:border-primary/50 transition-all duration-500 hover:shadow-[0_0_80px_rgba(0,240,255,0.15)] hover:-translate-y-2 relative overflow-hidden"
-            >
-              {/* Decorative gradient orb */}
-              <div
-                className={`absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br ${hobby.gradient} opacity-20 rounded-full blur-3xl group-hover:opacity-30 transition-opacity duration-500`}
-              />
-
-              <div className="relative z-10">
-                {/* Icon */}
-                <div
-                  className={`w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br ${hobby.gradient} flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-[0_0_30px_rgba(0,240,255,0.3)]`}
-                >
-                  <hobby.icon className="w-10 h-10 text-white" />
-                </div>
-
-                {/* Title */}
-                <h3
-                  className="text-xl mb-4 text-center group-hover:text-primary transition-colors"
-                  style={{ fontFamily: "var(--font-mono)" }}
-                >
-                  {hobby.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-foreground/70 leading-relaxed text-center mb-6">
-                  {hobby.description}
-                </p>
-
-                {/* Skills tags */}
-                <div className="flex flex-wrap gap-2 justify-center pt-4 border-t border-white/10">
-                  {hobby.skills.map((skill, skillIndex) => (
-                    <span
-                      key={skillIndex}
-                      className="px-3 py-1 glass rounded-lg text-xs border border-white/10"
-                      style={{ fontFamily: "var(--font-mono)" }}
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          ))}
         </div>
 
-        {/* Additional note */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="mt-12 text-center"
-        >
-          <p className="text-muted-foreground italic">
-            "The best solutions come from diverse experiences—whether it's
-            debugging code, designing a 3D model, or strategizing in a game."
-          </p>
-        </motion.div>
+        {/* Interests Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {interests.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.14] transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 mb-4">
+                  <item.icon className="w-5 h-5" />
+                </div>
+
+                <h3 className="text-base font-semibold text-white mb-1">
+                  {item.title}
+                </h3>
+                <span className="text-xs text-zinc-500 font-mono block mb-3">
+                  {item.subtitle}
+                </span>
+
+                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans mb-4">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.06] space-y-1">
+                {item.details.map((detail, dIdx) => (
+                  <span
+                    key={dIdx}
+                    className="block text-[11px] font-mono text-zinc-400"
+                  >
+                    • {detail}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

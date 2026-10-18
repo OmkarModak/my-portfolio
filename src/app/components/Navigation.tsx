@@ -1,23 +1,28 @@
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, FileText, ArrowRight, User, Briefcase, Code, GraduationCap, Mic2, Mail } from "lucide-react";
+
+interface NavigationProps {
+  onOpenResume?: () => void;
+}
 
 const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
-  { label: "AI Expert", href: "#ai-expert" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "#about", icon: User },
+  { label: "Experience", href: "#experience", icon: Briefcase },
+  { label: "Projects", href: "#projects", icon: Code },
+  { label: "Skills", href: "#skills", icon: Code },
+  { label: "Education", href: "#education", icon: GraduationCap },
+  { label: "Music & Making", href: "#hobbies", icon: Mic2 },
+  { label: "Contact", href: "#contact", icon: Mail },
 ];
 
-export function Navigation() {
+export function Navigation({ onOpenResume }: NavigationProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 20);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -32,123 +37,129 @@ export function Navigation() {
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      <nav
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
           isScrolled
-            ? "glass-strong shadow-[0_8px_32px_rgba(0,0,0,0.3)]"
-            : "bg-transparent"
+            ? "bg-[#090b10]/85 backdrop-blur-md border-b border-white/[0.08] py-2.5 sm:py-3 shadow-sm"
+            : "bg-transparent py-4 sm:py-6"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <motion.button
+            <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="text-2xl hover:text-primary transition-colors relative group"
-              style={{ fontFamily: "var(--font-mono)" }}
-              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-2.5 cursor-pointer text-left group"
             >
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                &lt;OM/&gt;
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent blur-xl opacity-0 group-hover:opacity-30 transition-opacity duration-300" />
-            </motion.button>
+              <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.1] flex items-center justify-center font-mono font-bold text-xs text-white group-hover:border-sky-400/50 transition-colors">
+                OM
+              </div>
+              <div>
+                <span className="text-sm font-semibold text-white tracking-tight group-hover:text-sky-300 transition-colors block">
+                  Omkaar Modak
+                </span>
+                <span className="text-[11px] text-zinc-400 font-mono hidden sm:block">
+                  Engineer & Vocalist
+                </span>
+              </div>
+            </button>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-2">
-              {navItems.map((item, index) => (
-                <motion.button
+            {/* Desktop Navigation Links */}
+            <div className="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] px-3 py-1 rounded-full">
+              {navItems.map((item) => (
+                <button
                   key={item.href}
                   onClick={() => scrollToSection(item.href)}
-                  className="px-4 py-2 text-sm text-foreground/80 hover:text-primary transition-all duration-300 rounded-xl hover:bg-white/5 relative group"
-                  style={{ fontFamily: "var(--font-mono)" }}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.1 * index }}
-                  whileHover={{ scale: 1.05 }}
+                  className="px-3 py-1 text-xs text-zinc-300 hover:text-white hover:bg-white/[0.06] rounded-full transition-colors cursor-pointer"
                 >
                   {item.label}
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
-                </motion.button>
+                </button>
               ))}
             </div>
 
-            <div className="flex items-center gap-4">
-              {/* Hire Me Button */}
-              <motion.a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("#contact");
-                }}
-                className="hidden sm:flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-primary to-accent rounded-xl hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] transition-all duration-300 relative group overflow-hidden"
-                style={{ fontFamily: "var(--font-mono)" }}
-                whileHover={{ scale: 1.05 }}
+            {/* Right Action Buttons */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <button
+                onClick={onOpenResume}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg bg-white/[0.04] border border-white/[0.1] hover:border-white/[0.2] hover:bg-white/[0.07] text-xs font-mono text-zinc-200 transition-colors cursor-pointer"
               >
-                <span className="relative z-10 text-black font-semibold">
-                  Hire Me
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-accent to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </motion.a>
+                <FileText className="w-3.5 h-3.5 text-sky-400" />
+                <span>Resume</span>
+              </button>
 
-              {/* Mobile menu button */}
+              <button
+                onClick={() => scrollToSection("#contact")}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 text-black font-semibold text-xs hover:bg-sky-400 transition-colors cursor-pointer"
+              >
+                <span>Contact</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Mobile Menu Button */}
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 hover:bg-white/5 rounded-xl transition-colors"
+                className="lg:hidden p-2 rounded-lg bg-white/[0.04] border border-white/[0.1] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                aria-label="Toggle menu"
               >
-                {isMobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
+                {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
             </div>
           </div>
         </div>
-      </motion.nav>
+      </nav>
 
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          className="fixed top-[72px] left-0 right-0 z-40 md:hidden glass-strong border-b border-white/10 shadow-2xl"
-        >
-          <div className="px-6 py-6 space-y-2">
-            {navItems.map((item, index) => (
-              <motion.button
-                key={item.href}
-                onClick={() => scrollToSection(item.href)}
-                className="w-full text-left px-4 py-3 text-foreground/80 hover:text-primary hover:bg-white/5 transition-all duration-300 rounded-xl"
-                style={{ fontFamily: "var(--font-mono)" }}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: 0.05 * index }}
-              >
-                {item.label}
-              </motion.button>
-            ))}
-            <motion.a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("#contact");
-              }}
-              className="block w-full text-center px-4 py-3 bg-gradient-to-r from-primary to-accent rounded-xl text-black font-semibold mt-4"
-              style={{ fontFamily: "var(--font-mono)" }}
-              initial={{ opacity: 0, y: 20 }}
+      {/* Mobile Drawer Menu */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.3 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.15 }}
+              className="fixed top-16 left-3 right-3 z-50 lg:hidden bg-[#10141d] border border-white/[0.1] rounded-2xl shadow-xl p-4 max-h-[85vh] overflow-y-auto"
             >
-              Hire Me
-            </motion.a>
-          </div>
-        </motion.div>
-      )}
+              <div className="space-y-1">
+                {navItems.map((item) => (
+                  <button
+                    key={item.href}
+                    onClick={() => scrollToSection(item.href)}
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs text-zinc-300 hover:text-white hover:bg-white/[0.05] rounded-xl transition-colors text-left"
+                  >
+                    <item.icon className="w-4 h-4 text-sky-400 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-3 mt-2 border-t border-white/[0.08] flex flex-col gap-2">
+                <button
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onOpenResume?.();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-xs font-mono text-zinc-200"
+                >
+                  <FileText className="w-4 h-4 text-sky-400" /> View Full Resume
+                </button>
+                <button
+                  onClick={() => scrollToSection("#contact")}
+                  className="w-full text-center px-4 py-2.5 bg-sky-500 text-black font-semibold text-xs rounded-xl"
+                >
+                  Get in Touch
+                </button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

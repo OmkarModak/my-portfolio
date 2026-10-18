@@ -1,187 +1,132 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef } from "react";
+import { Code2, Server, Cloud, Smartphone, Shield, Puzzle } from "lucide-react";
 
-const skillCategories = [
-  {
-    title: "Languages",
-    skills: [
-      { name: "Python", level: 90, color: "from-blue-400 to-blue-600" },
-      { name: "JavaScript", level: 80, color: "from-yellow-400 to-yellow-600" },
-      { name: "Kotlin", level: 80, color: "from-purple-400 to-purple-600" },
-      { name: "Go", level: 50, color: "from-cyan-400 to-cyan-600" },
-    ],
-  },
-  {
-    title: "Backend & Cloud",
-    skills: [
-      { name: "Django", level: 80, color: "from-green-400 to-green-600" },
-      { name: "AWS Lambda", level: 80, color: "from-orange-400 to-orange-600" },
-      { name: "PostgreSQL", level: 80, color: "from-blue-400 to-indigo-600" },
-      { name: "REST APIs", level: 90, color: "from-primary to-accent" },
-    ],
-  },
-  {
-    title: "Mobile & Frontend",
-    skills: [
-      { name: "Flutter", level: 80, color: "from-blue-400 to-blue-600" },
-      {
-        name: "Jetpack Compose",
-        level: 80,
-        color: "from-green-400 to-teal-600",
-      },
-      { name: "React", level: 60, color: "from-cyan-400 to-blue-600" },
-    ],
-  },
-  {
-    title: "DevOps & Tools",
-    skills: [
-      { name: "Git", level: 90, color: "from-red-400 to-orange-600" },
-      { name: "Jira", level: 60, color: "from-blue-400 to-blue-600" },
-      { name: "AWS Cognito", level: 80, color: "from-orange-400 to-red-600" },
-      { name: "CI/CD", level: 70, color: "from-primary to-purple-600" },
-    ],
-  },
-];
+interface SkillGroup {
+  title: string;
+  icon: any;
+  items: string[];
+}
 
-const expertise = [
-  "System Design & Architecture",
-  "Database Optimization",
-  "API Development",
-  "Cloud Solutions",
-  "Debugging & Troubleshooting",
-  "Automation & Scripting",
-  "Performance Optimization",
-  "Security Best Practices",
-  "Version Control",
-  "Networking & Routing",
+const skillGroups: SkillGroup[] = [
+  {
+    title: "Languages & Core",
+    icon: Code2,
+    items: [
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "SQL (PostgreSQL / MySQL)",
+      "Object-Oriented Programming (OOP)",
+      "Data Structures & Architecture",
+    ],
+  },
+  {
+    title: "Backend & Systems",
+    icon: Server,
+    items: [
+      "Django & Django REST Framework",
+      "RESTful API Design",
+      "Relational Databases (PostgreSQL, MySQL)",
+      "Celery Task Queues",
+      "JWT & Multi-Tenant Authentication",
+      "Microservices Architecture",
+    ],
+  },
+  {
+    title: "Cloud & DevOps",
+    icon: Cloud,
+    items: [
+      "AWS (ECS Fargate, Lambda, S3, RDS)",
+      "AWS SNS, SQS & Cognito",
+      "Docker Containerization",
+      "CI/CD via GitHub Actions (OIDC)",
+      "Automated Unit & Integration Testing",
+      "CloudWatch Diagnostic Monitoring",
+    ],
+  },
+  {
+    title: "Frontend & Mobile",
+    icon: Smartphone,
+    items: [
+      "Next.js (App Router)",
+      "React",
+      "NextAuth.js",
+      "Tailwind CSS",
+      "Android (Jetpack Compose)",
+      "Flutter",
+    ],
+  },
+  {
+    title: "Security & Compliance",
+    icon: Shield,
+    items: [
+      "VAPT Mitigation (Astra Compliance)",
+      "Content Security Policy (CSP)",
+      "HTTP Strict Transport Security (HSTS)",
+      "Database Secret Encryption",
+      "Role-Based Access Control (RBAC)",
+      "GDPR & DTAC Security Awareness",
+    ],
+  },
+  {
+    title: "Third-Party Integrations",
+    icon: Puzzle,
+    items: [
+      "Stripe (Multi-Party Payment Processing)",
+      "Agora (Real-Time WebRTC Video Consultations)",
+      "Semble (EMR Healthcare Sync)",
+      "Microsoft Graph API",
+      "AWS SNS SMS & Push Notifications",
+      "RESTful Third-Party Webhooks",
+    ],
+  },
 ];
 
 export function Skills() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="skills" className="py-32 px-6" ref={ref}>
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Technical Arsenal
-            </span>
+    <section id="skills" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="mb-10">
+          <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+            Technical Skills
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Tools & Technologies
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            A versatile tech stack honed through real-world production
-            environments
-          </p>
-        </motion.div>
-
-        {/* Skills with proficiency bars */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
-          {skillCategories.map((category, categoryIndex) => (
-            <motion.div
-              key={category.title}
-              initial={{ opacity: 0, y: 40 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 * categoryIndex }}
-              className="glass-strong rounded-3xl p-8 hover:border-primary/30 transition-all duration-500"
-            >
-              <h3
-                className="text-2xl mb-6 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {category.title}
-              </h3>
-
-              <div className="space-y-6">
-                {category.skills.map((skill, skillIndex) => (
-                  <motion.div
-                    key={skill.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{
-                      duration: 0.4,
-                      delay: 0.1 * categoryIndex + 0.05 * skillIndex,
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span
-                        className="text-sm"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {skill.name}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {skill.level}%
-                      </span>
-                    </div>
-                    <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={isInView ? { width: `${skill.level}%` } : {}}
-                        transition={{
-                          duration: 1,
-                          delay: 0.1 * categoryIndex + 0.05 * skillIndex,
-                          ease: "easeOut",
-                        }}
-                        className={`h-full bg-gradient-to-r ${skill.color} rounded-full relative`}
-                      >
-                        <div className="absolute inset-0 bg-white/20 animate-pulse" />
-                      </motion.div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
         </div>
 
-        {/* Expertise Tags */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="glass-strong rounded-3xl p-8 md:p-12"
-        >
-          <h3
-            className="text-2xl mb-8 text-center"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Areas of Expertise
-            </span>
-          </h3>
-
-          <div className="flex flex-wrap gap-4 justify-center">
-            {expertise.map((item, index) => (
-              <motion.div
-                key={item}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ duration: 0.3, delay: 0.5 + 0.05 * index }}
-                className="group relative"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-2xl blur-sm opacity-0 group-hover:opacity-50 transition-opacity duration-300" />
-                <div className="relative px-6 py-3 glass rounded-2xl border border-white/10 hover:border-primary/50 transition-all duration-300 cursor-default">
-                  <span
-                    className="text-sm"
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    {item}
-                  </span>
+        {/* Skill Groups Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {skillGroups.map((group, idx) => (
+            <div
+              key={idx}
+              className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.14] transition-colors flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center gap-2.5 mb-3.5">
+                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 shrink-0">
+                    <group.icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-white font-mono">
+                    {group.title}
+                  </h3>
                 </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+
+                <ul className="space-y-1.5">
+                  {group.items.map((item, iIdx) => (
+                    <li
+                      key={iIdx}
+                      className="text-xs text-zinc-300 font-sans flex items-center gap-2"
+                    >
+                      <span className="text-zinc-600 font-mono text-[10px]">▹</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

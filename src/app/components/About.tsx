@@ -1,245 +1,81 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef } from "react";
-import { Zap, SquareTerminal, Shield, TrendingUp, Award } from "lucide-react";
-
-const highlights = [
-  {
-    icon: Zap,
-    title: "Performance Driven",
-    description: "Optimized systems reducing API response times by 60%",
-    gradient: "from-primary to-blue-400",
-  },
-  {
-    icon: Shield,
-    title: "Security First",
-    description: "Implemented AWS Cognito & secure authentication flows",
-    gradient: "from-blue-400 to-accent",
-  },
-  {
-    icon: SquareTerminal,
-    title: "AI Prompt Expertise",
-    description: "Zero-shot prompting & other AI tools",
-    gradient: "from-accent to-purple-500",
-  },
-  {
-    icon: TrendingUp,
-    title: "Scalable Solutions",
-    description: "Built systems handling 10k+ daily active users",
-    gradient: "from-accent to-purple-500",
-  },
-  {
-    icon: Award,
-    title: "Quality Code",
-    description: "Maintained 95%+ code coverage with comprehensive testing",
-    gradient: "from-purple-500 to-primary",
-  },
-];
+import { Database, Cloud, ShieldCheck, Smartphone, Terminal, Mic2, Wrench } from "lucide-react";
 
 export function About() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const pillars = [
+    {
+      icon: Database,
+      title: "Backend & Database Tuning",
+      description:
+        "Designing normalized schemas and writing optimized SQL in PostgreSQL. Slashed clinical data query latency from 4,000ms to 250ms on GoWello, and built asynchronous task pipelines with Celery.",
+    },
+    {
+      icon: Cloud,
+      title: "Cloud Infrastructure & CI/CD",
+      description:
+        "Deploying containerized Docker workloads onto AWS ECS Fargate. Replaced manual EC2 uploads with automated GitHub Actions OIDC pipelines that ship in under 5 minutes.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Security & VAPT Compliance",
+      description:
+        "Implementing multi-tenant authentication with NextAuth and JWTs, resolving cross-subdomain cookie issues. Hardened applications for Astra VAPT compliance with strict CSP, HSTS, and AWS Secrets Manager.",
+    },
+    {
+      icon: Smartphone,
+      title: "Full Stack & Native Mobile",
+      description:
+        "Building responsive frontends with Next.js (App Router), React, and Tailwind CSS, alongside native Android mobile applications using Kotlin and Jetpack Compose.",
+    },
+  ];
 
   return (
-    <section id="about" className="py-32 px-6" ref={ref}>
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Why Work With Me
-            </span>
+    <section id="about" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="mb-10">
+          <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+            About Me
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Engineering with care, scale, and craftsmanship.
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            A problem-solver who transforms complex challenges into elegant,
-            scalable solutions
-          </p>
-        </motion.div>
-
-        {/* Highlight Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {highlights.map((highlight, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 * index }}
-              className="group glass-strong rounded-3xl p-6 hover:border-primary/50 transition-all duration-500 hover:shadow-[0_0_60px_rgba(0,240,255,0.15)] hover:-translate-y-2"
-            >
-              <div
-                className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${highlight.gradient} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}
-              >
-                <highlight.icon className="w-7 h-7 text-white" />
-              </div>
-              <h3
-                className="text-lg mb-2"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {highlight.title}
-              </h3>
-              <p className="text-sm text-foreground/70">
-                {highlight.description}
-              </p>
-            </motion.div>
-          ))}
         </div>
 
-        {/* Main About Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          className="glass-strong rounded-[2rem] p-8 md:p-12 hover:border-primary/30 transition-all duration-500 relative overflow-hidden"
-        >
-          {/* Decorative gradient */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl" />
+        {/* Narrative */}
+        <div className="space-y-4 text-zinc-300 text-sm sm:text-base leading-relaxed mb-12">
+          <p>
+            I am a <strong>Full Stack Software Engineer and Vocalist</strong> based in India. For the past 4+ years, I have worked across the stack building cloud-native applications, reliable APIs, and user-facing mobile apps.
+          </p>
+          <p>
+            At <span className="text-white font-medium">Luxon</span>, I architect the <strong>GoWello Telemedicine SaaS platform</strong>, connecting doctors, patients, and clinics across 5 dedicated web portals. My day-to-day involves writing clean Python/Django APIs, optimizing PostgreSQL query plans, handling Stripe multi-party billing, and managing AWS container deployments.
+          </p>
+          <p>
+            Before Luxon, I spent nearly 4 years at <span className="text-white font-medium">Spintly</span> growing from an intern to a full-stack engineer. There, I engineered serverless AWS Lambda backends, REST APIs, and native Android apps in Jetpack Compose for enterprise IoT access control systems.
+          </p>
+          <p className="text-zinc-400 text-sm border-l-2 border-sky-400/50 pl-4 py-1 italic">
+            When I'm away from code, you'll find me singing, recording vocal tracks, or designing 3D printed mechanical prototypes on my printer.
+          </p>
+        </div>
 
-          <div className="relative z-10 space-y-6 text-foreground/90 text-lg leading-relaxed">
-            <p className="text-xl">
-              I'm a{" "}
-              <span
-                className="text-primary font-semibold"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                Software Engineer
-              </span>{" "}
-              with
-              <span
-                className="text-accent font-semibold"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                4+ years of proven experience
-              </span>{" "}
-              delivering production-ready solutions across backend development,
-              cloud infrastructure, and mobile applications.
-            </p>
-
-            <p>
-              At <span className="text-primary font-semibold">Spintly</span>, I
-              evolved from Customer Support Intern to Software Engineer - IT
-              Support, gaining deep expertise in{" "}
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                Django
-              </span>
-              ,
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                AWS (Lambda, Cognito)
-              </span>
-              ,
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                PostgreSQL
-              </span>
-              ,
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                Network Infrastructure
-              </span>
-              ,
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                Jetpack Compose
-              </span>
-              , and
-              <span
-                className="text-primary"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
-                {" "}
-                Flutter
-              </span>
-              . I've architected asset management systems, built diagnostic
-              dashboards, and automated critical business workflows.
-            </p>
-
-            <div className="grid md:grid-cols-2 gap-6 pt-4">
-              <div className="glass rounded-2xl p-6">
-                <h4
-                  className="text-primary mb-3"
-                  style={{ fontFamily: "var(--font-mono)" }}
-                >
-                  🎯 Core Strengths
-                </h4>
-                <ul className="space-y-2 text-base">
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary mt-1">▹</span>
-                    Backend API development with Django & REST
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary mt-1">▹</span>
-                    Cloud architecture (AWS Lambda, Cognito)
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary mt-1">▹</span>
-                    Database design & optimization (PostgreSQL)
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary mt-1">▹</span>
-                    Cross-platform mobile dev (Flutter, Jetpack Compose)
-                  </li>
-                </ul>
+        {/* Focus Areas Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {pillars.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.14] transition-colors"
+            >
+              <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 mb-4">
+                <item.icon className="w-5 h-5" />
               </div>
-
-              <div className="glass rounded-2xl p-6">
-                <h4
-                  className="text-accent mb-3"
-                  style={{ fontFamily: "var(--font-mono)" }}
-                >
-                  🚀 What I Bring
-                </h4>
-                <ul className="space-y-2 text-base">
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent mt-1">▹</span>
-                    End-to-end project ownership
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent mt-1">▹</span>
-                    Rapid debugging & problem resolution
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent mt-1">▹</span>
-                    Automation mindset (Python scripts for efficiency)
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-accent mt-1">▹</span>
-                    Cross-functional collaboration with sales & support
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="pt-6 border-t border-white/10">
-              <p className="text-center text-xl italic text-foreground/90">
-                "I don't just write code—I build systems that solve real
-                business problems and scale with your growth."
+              <h3 className="text-base font-semibold text-white mb-2">
+                {item.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed font-sans">
+                {item.description}
               </p>
             </div>
-          </div>
-        </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

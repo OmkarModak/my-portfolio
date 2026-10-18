@@ -1,292 +1,412 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef, useState } from "react";
-import { Mail, Send, MapPin } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Mail, Phone, MapPin, Copy, Check, Send, AlertCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import { LuGithub, LuLinkedin } from "react-icons/lu";
 import emailjs from "@emailjs/browser";
 
+const BLOCKED_DOMAINS = [
+  "example.com",
+  "example.org",
+  "example.net",
+  "test.com",
+  "sample.com",
+  "mailinator.com",
+  "tempmail.com",
+  "guerrillamail.com",
+  "10minutemail.com",
+  "throwawaymail.com",
+  "spam.com",
+  "fake.com",
+];
+
 export function Contact() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
   });
+
+  // Anti-bot Honeypot field (hidden from real users, bots blindly fill it)
+  const [honeypot, setHoneypot] = useState("");
+
+  // Anti-bot dynamic math challenge
+  const [mathProblem, setMathProblem] = useState({ a: 3, b: 4, answer: 7 });
+  const [userMathAnswer, setUserMathAnswer] = useState("");
+
   const [loading, setLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  // Time-based bot detection: bots submit forms in under 2 seconds
+  const mountTimeRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    mountTimeRef.current = Date.now();
+    // Generate simple random math question on mount
+    const num1 = Math.floor(Math.random() * 8) + 2;
+    const num2 = Math.floor(Math.random() * 7) + 1;
+    setMathProblem({ a: num1, b: num2, answer: num1 + num2 });
+  }, []);
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("modakomkar3@gmail.com");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // 1. Honeypot check: If bot filled the invisible field, silently reject
+    if (honeypot.trim().length > 0) {
+      console.warn("Bot detected via honeypot trap.");
+      setStatusMessage({
+        type: "success",
+        text: "Message sent successfully. I'll get back to you shortly.",
+      });
+      setFormData({ name: "", email: "", message: "" });
+      return;
+    }
+
+    // 2. Velocity check: Form submitted faster than a human can type (under 2.5 seconds)
+    const timeElapsed = Date.now() - mountTimeRef.current;
+    if (timeElapsed < 2500) {
+      setStatusMessage({
+        type: "error",
+        text: "Submission was too fast. Please take your time to fill the form.",
+      });
+      return;
+    }
+
+    // 3. Rate limiting check: 1 message per 60 seconds per device
+    const lastSubmit = localStorage.getItem("last_msg_submit");
+    if (lastSubmit && Date.now() - parseInt(lastSubmit, 10) < 60000) {
+      setStatusMessage({
+        type: "error",
+        text: "Please wait a minute before sending another message.",
+      });
+      return;
+    }
+
+    const sanitizedName = formData.name.trim();
+    const sanitizedEmail = formData.email.trim().toLowerCase();
+    const sanitizedMessage = formData.message.trim();
+
+    if (!sanitizedName || !sanitizedEmail || !sanitizedMessage) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete all fields with valid information.",
+      });
+      return;
+    }
+
+    // 4. Email syntax check & blocked fake domains (e.g. example.com)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(sanitizedEmail)) {
+      setStatusMessage({
+        type: "error",
+        text: "Please enter a valid, working email address.",
+      });
+      return;
+    }
+
+    const emailDomain = sanitizedEmail.split("@")[1];
+    if (BLOCKED_DOMAINS.includes(emailDomain) || emailDomain.endsWith(".example")) {
+      setStatusMessage({
+        type: "error",
+        text: "Please provide a real email domain (example.com and disposable domains are blocked).",
+      });
+      return;
+    }
+
+    // 5. Human verification math challenge
+    if (parseInt(userMathAnswer.trim(), 10) !== mathProblem.answer) {
+      setStatusMessage({
+        type: "error",
+        text: `Incorrect verification answer. What is ${mathProblem.a} + ${mathProblem.b}?`,
+      });
+      return;
+    }
+
+    if (sanitizedName.length > 80 || sanitizedEmail.length > 100 || sanitizedMessage.length > 2000) {
+      setStatusMessage({
+        type: "error",
+        text: "Message exceeds allowed character limits.",
+      });
+      return;
+    }
+
     setLoading(true);
+    setStatusMessage(null);
 
     emailjs
       .send(
         "service_d52h21i",
         "template_966hk4t",
         {
-          user_name: formData.name,
-          user_email: formData.email,
-          message: formData.message,
+          user_name: sanitizedName,
+          user_email: sanitizedEmail,
+          message: sanitizedMessage,
         },
         "eoiKuk7Cjrpv4IEvp",
       )
       .then(
         () => {
           setLoading(false);
-          alert("Message sent successfully. I will get back to you soon.");
+          localStorage.setItem("last_msg_submit", Date.now().toString());
+          setStatusMessage({
+            type: "success",
+            text: "Message sent successfully! I will respond within 24 hours.",
+          });
           setFormData({ name: "", email: "", message: "" });
+          setUserMathAnswer("");
+          // Generate new math problem
+          const n1 = Math.floor(Math.random() * 8) + 2;
+          const n2 = Math.floor(Math.random() * 7) + 1;
+          setMathProblem({ a: n1, b: n2, answer: n1 + n2 });
         },
         (error) => {
           setLoading(false);
           console.error(error);
-          alert("Failed to send message. Please try again.");
+          setStatusMessage({
+            type: "error",
+            text: "Direct submission failed. Feel free to reach out directly at modakomkar3@gmail.com",
+          });
         },
       );
   };
 
-  const contactInfo = [
+  const contactLinks = [
     {
       icon: Mail,
       label: "Email",
       value: "modakomkar3@gmail.com",
       href: "mailto:modakomkar3@gmail.com",
-      gradient: "from-primary to-blue-400",
+      copyable: true,
+    },
+    {
+      icon: Phone,
+      label: "Phone",
+      value: "+91-9699068359",
+      href: "tel:+919699068359",
+      copyable: false,
     },
     {
       icon: LuLinkedin,
       label: "LinkedIn",
       value: "linkedin.com/in/omkar-modak",
       href: "https://linkedin.com/in/omkar-modak",
-      gradient: "from-blue-400 to-blue-600",
+      copyable: false,
     },
     {
       icon: LuGithub,
       label: "GitHub",
-      value: "github.com/omkarmodak",
-      href: "https://github.com/omkarmodak",
-      gradient: "from-purple-500 to-accent",
+      value: "github.com/OmkarModak",
+      href: "https://github.com/OmkarModak",
+      copyable: false,
     },
     {
       icon: MapPin,
       label: "Location",
-      value: "Goa, India",
+      value: "India (Open to Remote & Relocation)",
       href: null,
-      gradient: "from-accent to-pink-500",
+      copyable: false,
     },
   ];
 
   return (
-    <section id="contact" className="py-32 px-6" ref={ref}>
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Let's Connect
-            </span>
+    <section id="contact" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="mb-10">
+          <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+            Contact
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Get in Touch
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Open to new opportunities, freelance projects, or just a friendly
-            chat about tech
+          <p className="text-sm text-zinc-400 mt-2 font-sans">
+            Have an engineering role or project in mind? Fill out the form below or contact me directly.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: -40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-3 glass-strong rounded-3xl p-8 md:p-10 hover:border-primary/30 transition-all duration-500 relative overflow-hidden"
-          >
-            {/* Decorative gradient */}
-            <div className="absolute -top-20 -left-20 w-60 h-60 bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl" />
-
-            <div className="relative z-10">
-              <h3
-                className="text-2xl md:text-3xl mb-2"
-                style={{ fontFamily: "var(--font-mono)" }}
-              >
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          {/* Form with Anti-Bot Armor */}
+          <div className="md:col-span-7 p-6 sm:p-8 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-semibold text-white">
                 Send a Message
               </h3>
-              <p className="text-muted-foreground mb-8">
-                I'll get back to you within 24 hours
-              </p>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label
-                    htmlFor="name"
-                    className="block text-sm mb-2 text-foreground/80"
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    Your Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                    className="w-full px-5 py-4 glass rounded-2xl border border-white/10 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/50"
-                    placeholder="John Doe"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="block text-sm mb-2 text-foreground/80"
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    className="w-full px-5 py-4 glass rounded-2xl border border-white/10 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/50"
-                    placeholder="john@example.com"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block text-sm mb-2 text-foreground/80"
-                    style={{ fontFamily: "var(--font-mono)" }}
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
-                    rows={6}
-                    className="w-full px-5 py-4 glass rounded-2xl border border-white/10 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none placeholder:text-muted-foreground/50"
-                    placeholder="Tell me about your project or opportunity..."
-                    required
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group relative w-full px-8 py-4 bg-gradient-to-r from-primary to-accent rounded-2xl transition-all duration-300 flex items-center justify-center gap-2 overflow-hidden disabled:opacity-50"
-                >
-                  <span className="relative z-10 text-black font-semibold">
-                    {loading ? "Sending..." : "Send Message"}
-                  </span>
-                </button>
-              </form>
+              <span className="text-[11px] font-mono text-zinc-500 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Spam Protected
+              </span>
             </div>
-          </motion.div>
 
-          {/* Contact Info Cards */}
-          <motion.div
-            initial={{ opacity: 0, x: 40 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="lg:col-span-2 space-y-4"
-          >
-            {contactInfo.map((info, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.4, delay: 0.4 + 0.1 * index }}
-                className="group"
+            {statusMessage && (
+              <div
+                className={`p-3.5 rounded-xl mb-4 text-xs font-mono flex items-center gap-2 ${
+                  statusMessage.type === "success"
+                    ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
+                    : "bg-red-500/10 border border-red-500/20 text-red-300"
+                }`}
               >
-                {info.href ? (
-                  <a
-                    href={info.href}
-                    className="flex items-center gap-4 p-6 glass-strong rounded-2xl hover:border-primary/50 transition-all duration-300 hover:shadow-[0_0_40px_rgba(0,240,255,0.1)] block"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <div
-                      className={`w-14 h-14 rounded-xl bg-gradient-to-br ${info.gradient} flex items-center justify-center group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}
-                    >
-                      <info.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs text-muted-foreground mb-1">
-                        {info.label}
-                      </div>
-                      <div
-                        className="text-sm group-hover:text-primary transition-colors truncate"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {info.value}
-                      </div>
-                    </div>
-                  </a>
+                {statusMessage.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                 ) : (
-                  <div className="flex items-center gap-4 p-6 glass-strong rounded-2xl">
-                    <div
-                      className={`w-14 h-14 rounded-xl bg-gradient-to-br ${info.gradient} flex items-center justify-center flex-shrink-0`}
-                    >
-                      <info.icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs text-muted-foreground mb-1">
-                        {info.label}
-                      </div>
-                      <div
-                        className="text-sm truncate"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {info.value}
-                      </div>
-                    </div>
-                  </div>
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                 )}
-              </motion.div>
-            ))}
-
-            {/* CTA Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.4, delay: 0.8 }}
-              className="glass-strong rounded-2xl p-6 border-primary/30 relative overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-accent/10" />
-              <div className="relative z-10">
-                <p className="text-foreground/90 leading-relaxed mb-4">
-                  <span className="text-primary font-semibold">
-                    Currently seeking:
-                  </span>{" "}
-                  Full-time opportunities in backend development, cloud
-                  engineering, or full-stack roles.
-                </p>
-                <div className="inline-flex items-center gap-2 px-4 py-2 glass rounded-xl text-sm border border-primary/30">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span style={{ fontFamily: "var(--font-mono)" }}>
-                    Available for hire
-                  </span>
-                </div>
+                <span>{statusMessage.text}</span>
               </div>
-            </motion.div>
-          </motion.div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Invisible Honeypot Trap - Bots fill this in, real users never see it */}
+              <div
+                style={{
+                  display: "none",
+                  position: "absolute",
+                  left: "-9999px",
+                  visibility: "hidden",
+                }}
+                aria-hidden="true"
+              >
+                <label htmlFor="company_website_hp">Leave this empty</label>
+                <input
+                  type="text"
+                  id="company_website_hp"
+                  name="company_website_hp"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="name" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  maxLength={80}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] focus:border-sky-400 focus:outline-none text-base sm:text-sm text-white placeholder:text-zinc-600 transition-colors"
+                  placeholder="Your Name"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="email" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  maxLength={100}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] focus:border-sky-400 focus:outline-none text-base sm:text-sm text-white placeholder:text-zinc-600 transition-colors"
+                  placeholder="your.email@company.com"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="message" className="block text-xs font-mono text-zinc-400 mb-1.5">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  rows={4}
+                  maxLength={2000}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] focus:border-sky-400 focus:outline-none text-base sm:text-sm text-white placeholder:text-zinc-600 transition-colors resize-none"
+                  placeholder="Tell me about your team or project..."
+                  required
+                />
+              </div>
+
+              {/* Human Math Verification Field */}
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <label htmlFor="mathCheck" className="text-xs font-mono text-zinc-300">
+                  Human verification: <span className="text-sky-400 font-bold">{mathProblem.a} + {mathProblem.b} = ?</span>
+                </label>
+                <input
+                  type="number"
+                  id="mathCheck"
+                  value={userMathAnswer}
+                  onChange={(e) => setUserMathAnswer(e.target.value)}
+                  placeholder="Answer"
+                  className="w-24 px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/[0.1] text-xs font-mono text-white text-center focus:border-sky-400 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 px-4 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {loading ? (
+                  <span>Sending...</span>
+                ) : (
+                  <>
+                    <span>Send Message</span>
+                    <Send className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* Direct Details */}
+          <div className="md:col-span-5 space-y-3">
+            {contactLinks.map((item, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 sm:p-4 rounded-xl bg-white/[0.02] border border-white/[0.07] flex items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-sky-400 shrink-0">
+                    <item.icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-mono text-zinc-500 block">
+                      {item.label}
+                    </span>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"
+                        className="text-xs font-mono text-zinc-200 hover:text-white transition-colors truncate block"
+                      >
+                        {item.value}
+                      </a>
+                    ) : (
+                      <span className="text-xs font-mono text-zinc-200 truncate block">
+                        {item.value}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {item.copyable && (
+                  <button
+                    onClick={handleCopyEmail}
+                    className="p-1.5 rounded-md hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer shrink-0"
+                    title="Copy Email"
+                    aria-label="Copy Email"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,210 +1,197 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef } from "react";
-import { ExternalLink, TrendingUp } from "lucide-react";
-import { FaGithub } from "react-icons/fa";
+import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 
-const projects = [
+interface Project {
+  title: string;
+  category: "Healthcare SaaS" | "Cloud & Backend" | "Mobile & IoT";
+  subtitle: string;
+  description: string;
+  highlights: string[];
+  tech: string[];
+}
+
+const projects: Project[] = [
   {
-    title: "Enterprise Asset Management System",
+    title: "GoWello Healthcare SaaS & Mobile Platform",
+    category: "Healthcare SaaS",
+    subtitle: "Telemedicine Platform with 5 User Portals",
     description:
-      "Full-stack asset tracking platform with real-time inventory management, role-based access control, and comprehensive analytics dashboard.",
-    impact: "Reduced asset tracking time by 80% • Serving 200+ users",
-    tech: [
-      "AWS Cognito",
-      "Jetpack Compose",
-      "PostgreSQL",
-      "Kotlin",
-      "REST API",
+      "A multi-tenant healthcare infrastructure designed to support clinical consultations, medical billing, and EMR records. Serves distinct portals for Patients, Doctors, Clinics, Admins, and SuperAdmins.",
+    highlights: [
+      "Slashing PostgreSQL clinical query latency from 4s to 250ms via query plan optimization",
+      "Unified SSO across subdomains with NextAuth and secure JWT session management",
+      "Multi-party Stripe payments, Agora WebRTC video consultations, and Semble EMR sync",
+      "Containerized Docker deployments to AWS ECS Fargate via GitHub Actions OIDC in < 5 mins",
+      "Astra VAPT compliance with strict Content Security Policy, HSTS, and database secret encryption",
     ],
-    featured: true,
+    tech: [
+      "Next.js (App Router)",
+      "React",
+      "TypeScript",
+      "Django & DRF",
+      "PostgreSQL",
+      "AWS ECS Fargate",
+      "Docker",
+      "Stripe",
+      "Agora",
+      "Semble",
+      "Celery",
+    ],
   },
   {
-    title: "Support Diagnostics Platform",
+    title: "Field Diagnostic & Support Mobile Application",
+    category: "Mobile & IoT",
+    subtitle: "Native Android App for IoT Device Fleets",
     description:
-      "Real-time monitoring and troubleshooting web dashboard for IoT access control devices with device updates and real-time alerts.",
-    impact: "Decreased support tickets by 35% • 10k+ devices monitored",
-    tech: ["Chalice", "PostgreSQL", "HTML/CSS/JS", "REST API", "Chart.js"],
-    featured: true,
+      "A native Android application built with Jetpack Compose for field engineers and support teams to configure, troubleshoot, and onboard IoT smart access control controllers.",
+    highlights: [
+      "Reactive declarative UI built with Jetpack Compose and Kotlin coroutines",
+      "Direct integration with AWS Lambda REST APIs and Amazon Cognito authentication",
+      "Reduced support ticket turnaround by automating device telemetry diagnostics",
+    ],
+    tech: ["Jetpack Compose", "Kotlin", "AWS Lambda", "Amazon S3", "AWS Cognito", "REST APIs"],
   },
   {
-    title: "Test Analytics Dashboard",
+    title: "Enterprise Asset Management Platform",
+    category: "Cloud & Backend",
+    subtitle: "Internal Hardware & Inventory Tracking Suite",
     description:
-      "Interactive QA dashboard with advanced filtering, pagination, and export capabilities for viewing test execution data and generating reports.",
-    impact: "Improved QA efficiency by 45% • Processing 1M+ test records",
-    tech: ["Vanilla JS", "Python", "PostgreSQL", "REST API"],
-    featured: false,
+      "Full-stack asset tracking system with role-based access control, inventory allocation, and automated audit logging for internal IT and enterprise hardware.",
+    highlights: [
+      "Reduced enterprise asset tracking turnaround time by 80% for 200+ users",
+      "Role-Based Access Control (RBAC) protecting sensitive internal hardware data",
+      "Optimized PostgreSQL schema indexing for rapid asset barcode lookups",
+    ],
+    tech: ["Django", "Python", "PostgreSQL", "AWS Cognito", "REST APIs"],
   },
   {
-    title: "Mobile Site Survey Application",
+    title: "AWS Cloud FullStack & Serverless Microservices",
+    category: "Cloud & Backend",
+    subtitle: "Event-Driven Serverless Architecture",
     description:
-      "Offline-first mobile app for conducting on-site surveys with custom database design, photo capture, and seamless cloud synchronization.",
-    impact: "Enabled offline operations • 200+ surveys completed",
-    tech: ["Flutter", "SQLite", "Firebase", "Google Maps API"],
-    featured: false,
+      "Cloud-native backend services handling asynchronous event processing, telemetry logging, and background workflows with 99.9% uptime.",
+    highlights: [
+      "Processes 50k+ daily events with sub-second execution using AWS Lambda",
+      "CloudWatch diagnostic monitoring and automated threshold alerting",
+      "Docker containerized local environments for deterministic test execution",
+    ],
+    tech: ["AWS Lambda", "Python", "Amazon S3", "PostgreSQL", "CloudWatch", "Docker"],
   },
   {
-    title: "Automated MIS Reporting Suite",
+    title: "IoT Fleet Diagnostics & Telemetry Dashboard",
+    category: "Mobile & IoT",
+    subtitle: "Real-time Access Controller Monitor",
     description:
-      "Python automation framework generating daily sales reports, data analysis, and workflow automation reducing manual effort.",
-    impact: "Saved 20+ hours/week • Automated 15+ reports",
-    tech: ["Python", "Pandas", "PostgreSQL", "CRON", "Email API"],
-    featured: false,
+      "Centralized monitoring and diagnostic dashboard for IoT access controllers, visualizing live device telemetry, firmware updates, and automated failure detection.",
+    highlights: [
+      "Cut customer support escalation tickets by 35% across 10k+ monitored devices",
+      "Interactive telemetry graphs and filterable real-time device logs",
+    ],
+    tech: ["Python", "Chalice", "PostgreSQL", "REST APIs", "Chart.js"],
   },
   {
-    title: "AWS Lambda Access Control Integration",
+    title: "Automated MIS Reporting & Data Pipeline Suite",
+    category: "Cloud & Backend",
+    subtitle: "Automated Data Ingestion & Notifications",
     description:
-      "Serverless backend integration for smart access control with real-time event processing, logging, and notification systems.",
-    impact: "99.9% uptime • Processing 50k+ events daily",
-    tech: ["AWS Lambda", "Python", "DynamoDB", "API Gateway", "CloudWatch"],
-    featured: true,
+      "Python data automation suite that runs scheduled batch pipelines, compiles business intelligence reports, and synchronizes notifications via AWS SNS and Microsoft Graph API.",
+    highlights: [
+      "Automated 15+ business-critical weekly reports, saving 20+ manual hours per week",
+      "Cron-based ETL pipeline with Pandas and relational PostgreSQL queries",
+    ],
+    tech: ["Python", "Pandas", "PostgreSQL", "AWS SNS", "Microsoft Graph API"],
   },
 ];
 
 export function Projects() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+
+  const categories = ["All", "Healthcare SaaS", "Cloud & Backend", "Mobile & IoT"];
+
+  const filteredProjects =
+    selectedCategory === "All"
+      ? projects
+      : projects.filter((p) => p.category === selectedCategory);
 
   return (
-    <section id="projects" className="py-32 px-6" ref={ref}>
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Featured Work
+    <section id="projects" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+              Portfolio
             </span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Production-ready solutions delivering measurable business impact
-          </p>
-        </motion.div>
-
-        <div className="space-y-8">
-          {/* Featured Projects - Large Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {projects
-              .filter((p) => p.featured)
-              .slice(0, 2)
-              .map((project, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.6, delay: 0.1 * index }}
-                  className="group glass-strong rounded-3xl p-8 hover:border-primary/50 transition-all duration-500 hover:shadow-[0_0_80px_rgba(0,240,255,0.2)] hover:-translate-y-2 flex flex-col relative overflow-hidden"
-                >
-                  {/* Featured badge */}
-                  <div className="absolute top-4 right-4 px-4 py-1.5 bg-gradient-to-r from-primary to-accent rounded-full text-xs font-semibold text-black">
-                    FEATURED
-                  </div>
-
-                  {/* Decorative gradient */}
-                  <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-3xl" />
-
-                  <div className="relative z-10 flex-1">
-                    <h3
-                      className="text-2xl mb-4 group-hover:text-primary transition-colors"
-                      style={{ fontFamily: "var(--font-mono)" }}
-                    >
-                      {project.title}
-                    </h3>
-
-                    <p className="text-foreground/80 mb-4 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Impact metrics */}
-                    <div className="flex items-center gap-2 mb-6 px-4 py-3 glass rounded-xl border border-primary/20">
-                      <TrendingUp className="w-4 h-4 text-primary flex-shrink-0" />
-                      <p
-                        className="text-sm text-primary"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {project.impact}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {project.tech.map((tech, techIndex) => (
-                        <span
-                          key={techIndex}
-                          className="px-3 py-1.5 glass rounded-lg text-xs border border-white/10"
-                          style={{ fontFamily: "var(--font-mono)" }}
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+            <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+              Featured Work
+            </h2>
           </div>
 
-          {/* Other Projects - Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects
-              .filter((p) => !p.featured || projects.indexOf(p) >= 2)
-              .map((project, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.6, delay: 0.3 + 0.1 * index }}
-                  className="group glass-strong rounded-3xl p-6 hover:border-primary/50 transition-all duration-500 hover:shadow-[0_0_60px_rgba(0,240,255,0.15)] hover:-translate-y-2 flex flex-col"
-                >
-                  <div className="flex-1">
-                    <h3
-                      className="text-lg mb-3 group-hover:text-primary transition-colors"
-                      style={{ fontFamily: "var(--font-mono)" }}
-                    >
-                      {project.title}
-                    </h3>
-
-                    <p className="text-sm text-foreground/70 mb-4 leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Impact metrics */}
-                    {project.impact && (
-                      <div className="flex items-start gap-2 mb-4 px-3 py-2 glass rounded-lg border border-primary/20">
-                        <TrendingUp className="w-3 h-3 text-primary flex-shrink-0 mt-0.5" />
-                        <p
-                          className="text-xs text-primary"
-                          style={{ fontFamily: "var(--font-mono)" }}
-                        >
-                          {project.impact}
-                        </p>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.tech.slice(0, 3).map((tech, techIndex) => (
-                        <span
-                          key={techIndex}
-                          className="px-2.5 py-1 glass rounded-lg text-xs border border-white/10"
-                          style={{ fontFamily: "var(--font-mono)" }}
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.tech.length > 3 && (
-                        <span className="px-2.5 py-1 text-xs text-muted-foreground">
-                          +{project.tech.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
+          {/* Category Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors whitespace-nowrap cursor-pointer ${
+                  selectedCategory === cat
+                    ? "bg-white text-black font-semibold"
+                    : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
+        </div>
+
+        {/* Projects List */}
+        <div className="space-y-6">
+          {filteredProjects.map((project, index) => (
+            <div
+              key={project.title}
+              className="p-6 sm:p-8 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.14] transition-colors"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-xs font-mono text-sky-400">
+                  {project.category}
+                </span>
+                <span className="text-xs text-zinc-500 font-mono">
+                  {project.subtitle}
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
+                {project.title}
+              </h3>
+
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-sans mb-4">
+                {project.description}
+              </p>
+
+              {/* Highlights */}
+              <div className="space-y-1.5 mb-5 text-xs text-zinc-400 font-sans">
+                {project.highlights.map((item, hIdx) => (
+                  <div key={hIdx} className="flex items-start gap-2">
+                    <span className="text-sky-400/80 font-mono text-xs shrink-0 mt-0.5">▹</span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Tech Badges */}
+              <div className="pt-4 border-t border-white/[0.06] flex flex-wrap gap-1.5">
+                {project.tech.map((t, tIdx) => (
+                  <span
+                    key={tIdx}
+                    className="px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.06] text-[11px] font-mono text-zinc-400"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

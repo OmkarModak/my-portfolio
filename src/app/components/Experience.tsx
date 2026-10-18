@@ -1,222 +1,154 @@
-import { motion } from "motion/react";
-import { useInView } from "motion/react";
-import { useRef } from "react";
-import { Briefcase, TrendingUp } from "lucide-react";
+import { Briefcase, Calendar, MapPin, CheckCircle2 } from "lucide-react";
 
-const experiences = [
+interface ExperienceItem {
+  role: string;
+  company: string;
+  period: string;
+  location: string;
+  type: string;
+  description: string;
+  bullets: string[];
+  skills: string[];
+}
+
+const experiences: ExperienceItem[] = [
   {
     role: "Full Stack Developer",
-    company: "Luxon Business Services Processing LLP",
-    period: "2026 - Present",
+    company: "Luxon Business Processing Services LLP",
+    period: "Mar 2026 – Present",
     location: "Pune, India",
     type: "Full-time",
-    achievements: [
-      {
-        text: "Gowello Mobile App development using Flutter",
-        impact: "Seamless consulting and medical experience",
-      },
+    description:
+      "Leading full-stack engineering for GoWello, a telemedicine SaaS ecosystem providing clinical consultation, appointment scheduling, and EMR records across 5 dedicated web portals.",
+    bullets: [
+      "Architected the GoWello telemedicine platform serving 5 user portals (Patients, Doctors, Clinics, Admins, SuperAdmins) using Next.js (App Router), React, TypeScript, and Django.",
+      "Optimized complex PostgreSQL queries and normalized relational schemas for clinical workflows, slashing data query response times from 4 seconds to 250ms.",
+      "Implemented multi-tenant authentication and single sign-on (SSO) with NextAuth and JWTs, resolving cross-subdomain cookie collisions.",
+      "Built CI/CD pipelines deploying containerized Docker applications to AWS ECS Fargate via GitHub Actions OIDC tokens, reducing manual EC2 uploads to automated deploys under 5 minutes.",
+      "Developed REST APIs to integrate Stripe for multi-party payments, Agora for real-time video consultations, and Semble for electronic medical records (EMR).",
+      "Hardened security for Astra VAPT compliance, implementing strict CSP, HSTS, and database-level secret encryption using AWS Secrets Manager.",
+      "Engineered automated consultation reminder workflows with Celery background workers, routing notifications via AWS SNS and Microsoft Graph API.",
+      "Implemented comprehensive unit and integration testing suites to guarantee 99.9% reliable consultation lifecycles.",
+    ],
+    skills: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Django & DRF",
+      "PostgreSQL",
+      "AWS ECS Fargate",
+      "Docker",
+      "Stripe",
+      "Agora",
+      "Semble EMR",
+      "Celery",
+      "NextAuth",
     ],
   },
   {
-    role: "Software Engineer - IT Support",
-    company: "Spintly",
-    period: "2023 - 2026",
+    role: "Software Engineer (Application Development - AWS Cloud FullStack)",
+    company: "Spintly India Pvt. Ltd.",
+    period: "Jul 2022 – Feb 2026",
     location: "Goa, India",
     type: "Full-time",
-    achievements: [
-      {
-        text: "Architected enterprise asset management system serving 200+ users with AWS Cognito authentication",
-        impact: "80% reduction in asset tracking time",
-      },
-      {
-        text: "Developed Python automation suite for MIS reporting and sales operations",
-        impact: "Saved 20+ hours/week of manual work",
-      },
-      {
-        text: "Optimized PostgreSQL queries and database schemas for high-traffic applications",
-        impact: "60% improvement in query performance",
-      },
-      {
-        text: "Built diagnostic web dashboards and internal tools using Django",
-        impact: "50% decrease in support tickets",
-      },
+    description:
+      "Engineered AWS serverless microservices, REST APIs, and native Android applications for enterprise smart access control and IoT devices.",
+    bullets: [
+      "Designed and developed AWS cloud-native backend services using Object-Oriented Programming (OOP) in Python and AWS Lambda.",
+      "Built and maintained REST APIs integrated with Amazon S3 and AWS Cognito for authentication and secure media storage.",
+      "Maintained 99.9% production system reliability by investigating CloudWatch diagnostic logs and tuning relational database queries.",
+      "Managed CI/CD deployment workflows and background jobs with Docker, Git, and Python scripts.",
+      "Designed and delivered a native Android mobile application using Jetpack Compose and Kotlin, integrated with AWS-backed REST APIs.",
     ],
-  },
-  {
-    role: "Software Engineer",
-    company: "Spintly",
-    period: "2022 - 2023",
-    location: "Goa, India",
-    type: "Full-time",
-    achievements: [
-      {
-        text: "Designed and implemented REST APIs using Django framework for smart access control systems",
-        impact: "Supporting 10k+ daily active users",
-      },
-      {
-        text: "Developed mobile application with Jetpack Compose for Android",
-        impact: null,
-      },
-      {
-        text: "Implemented serverless AWS Lambda functions for real-time event processing",
-        impact: "99.9% uptime, 50k+ events/day",
-      },
-    ],
-  },
-  {
-    role: "Customer Support Intern",
-    company: "Spintly",
-    period: "2021 - 2022",
-    location: "Goa, India",
-    type: "Internship",
-    achievements: [
-      {
-        text: "Provided technical support for smart access control systems, analyzing system logs",
-        impact: null,
-      },
-      {
-        text: "Identified and documented recurring issues, collaborated with engineering for fixes",
-        impact: null,
-      },
-      {
-        text: "Created comprehensive troubleshooting documentation and knowledge base",
-        impact: "Improved resolution time by 30%",
-      },
-      {
-        text: "Assisted in testing new features and reporting bugs during development cycles",
-        impact: null,
-      },
+    skills: [
+      "Python",
+      "AWS Lambda",
+      "Amazon S3",
+      "AWS Cognito",
+      "PostgreSQL",
+      "Jetpack Compose",
+      "Kotlin",
+      "Docker",
+      "CloudWatch",
+      "REST APIs",
     ],
   },
 ];
 
 export function Experience() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="experience" className="py-32 px-6" ref={ref}>
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2
-            className="text-5xl md:text-7xl mb-6 tracking-tight"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Career Journey
-            </span>
+    <section id="experience" className="py-20 sm:py-24 px-4 sm:px-6 border-t border-white/[0.06]">
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="mb-10">
+          <span className="text-xs font-mono uppercase tracking-wider text-sky-400 block mb-2">
+            Work History
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Professional Experience
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            From intern to engineer—a track record of continuous growth and
-            measurable impact
-          </p>
-        </motion.div>
+        </div>
 
-        <div className="relative">
-          {/* Gradient timeline line */}
-          <div className="absolute left-8 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-accent to-purple-500 hidden md:block" />
-
-          <div className="space-y-12">
-            {experiences.map((exp, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -40 }}
-                animate={isInView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 * index }}
-                className="relative md:pl-24"
-              >
-                {/* Timeline dot with glow */}
-                <div className="absolute left-5 top-8 hidden md:block">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-[0_0_30px_rgba(0,240,255,0.6)]">
-                    <Briefcase className="w-4 h-4 text-black" />
+        {/* Experience Timeline */}
+        <div className="space-y-8">
+          {experiences.map((exp, index) => (
+            <div
+              key={index}
+              className="p-6 sm:p-8 rounded-2xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.14] transition-colors"
+            >
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-4 border-b border-white/[0.06]">
+                <div>
+                  <h3 className="text-lg sm:text-xl font-bold text-white font-mono">
+                    {exp.role}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400 font-mono mt-1">
+                    <span className="text-zinc-200 font-medium">{exp.company}</span>
+                    <span>•</span>
+                    <span>{exp.location}</span>
+                    <span>•</span>
+                    <span className="text-zinc-400">{exp.type}</span>
                   </div>
                 </div>
 
-                <div className="glass-strong rounded-3xl p-8 hover:border-primary/50 transition-all duration-500 hover:shadow-[0_0_80px_rgba(0,240,255,0.15)] relative overflow-hidden">
-                  {/* Decorative gradient */}
-                  <div className="absolute -top-20 -right-20 w-60 h-60 bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl" />
-
-                  <div className="relative z-10">
-                    {/* Header */}
-                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
-                      <div className="flex-1">
-                        <h3
-                          className="text-2xl md:text-3xl mb-2"
-                          style={{ fontFamily: "var(--font-mono)" }}
-                        >
-                          {exp.role}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-                          <span className="flex items-center gap-2">
-                            <Briefcase className="w-4 h-4 text-primary" />
-                            <span className="text-foreground">
-                              {exp.company}
-                            </span>
-                          </span>
-                          <span className="text-primary">•</span>
-                          <span>{exp.location}</span>
-                          <span className="text-primary">•</span>
-                          <span className="px-3 py-1 glass rounded-lg text-xs border border-white/10">
-                            {exp.type}
-                          </span>
-                        </div>
-                      </div>
-                      <div
-                        className="px-4 py-2 bg-gradient-to-r from-primary/20 to-accent/20 border border-primary/30 rounded-xl text-sm"
-                        style={{ fontFamily: "var(--font-mono)" }}
-                      >
-                        {exp.period}
-                      </div>
-                    </div>
-
-                    {/* Achievements */}
-                    <div className="space-y-4">
-                      {exp.achievements.map((achievement, aIndex) => (
-                        <motion.div
-                          key={aIndex}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={isInView ? { opacity: 1, x: 0 } : {}}
-                          transition={{
-                            duration: 0.4,
-                            delay: 0.2 * index + 0.1 * aIndex,
-                          }}
-                          className="flex items-start gap-3"
-                        >
-                          <span
-                            className="text-primary mt-1.5 text-lg flex-shrink-0"
-                            style={{ fontFamily: "var(--font-mono)" }}
-                          >
-                            ▹
-                          </span>
-                          <div className="flex-1">
-                            <p className="text-foreground/90 leading-relaxed">
-                              {achievement.text}
-                            </p>
-                            {achievement.impact && (
-                              <div className="flex items-center gap-2 mt-2">
-                                <TrendingUp className="w-3.5 h-3.5 text-accent" />
-                                <span
-                                  className="text-sm text-accent"
-                                  style={{ fontFamily: "var(--font-mono)" }}
-                                >
-                                  {achievement.impact}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
+                <div className="self-start sm:self-center">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-sky-300">
+                    <Calendar className="w-3.5 h-3.5 text-zinc-400" />
+                    {exp.period}
+                  </span>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+
+              {/* Context Summary */}
+              <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed mb-5 font-sans">
+                {exp.description}
+              </p>
+
+              {/* Bullet Points */}
+              <ul className="space-y-2.5 mb-6 text-xs sm:text-sm text-zinc-300 font-sans">
+                {exp.bullets.map((bullet, bIdx) => (
+                  <li key={bIdx} className="flex items-start gap-2.5 leading-relaxed">
+                    <span className="text-sky-400 font-mono text-xs mt-1 shrink-0">▹</span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Skills Footer */}
+              <div className="pt-4 border-t border-white/[0.06]">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  {exp.skills.map((skill, sIdx) => (
+                    <span
+                      key={sIdx}
+                      className="px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.06] text-[11px] font-mono text-zinc-400"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
